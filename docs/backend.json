@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile in the Fitness Hub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "googleId": {
+          "type": "string",
+          "description": "User's Google ID for authentication purposes."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "membershipId": {
+          "type": "string",
+          "description": "Reference to Membership. (Relationship: UserProfile 1:1 Membership)"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName"
+      ]
+    },
+    "Class": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Class",
+      "type": "object",
+      "description": "Represents a gym class in the schedule.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Class entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the class."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the class."
+        },
+        "time": {
+          "type": "string",
+          "description": "Time the class is scheduled.",
+          "format": "date-time"
+        },
+        "trainerId": {
+          "type": "string",
+          "description": "Reference to Trainer. (Relationship: Trainer 1:N Class)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "time",
+        "trainerId"
+      ]
+    },
+    "Trainer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Trainer",
+      "type": "object",
+      "description": "Represents a gym trainer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Trainer entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Trainer's name."
+        },
+        "expertise": {
+          "type": "string",
+          "description": "Trainer's area of expertise."
+        },
+        "certifications": {
+          "type": "string",
+          "description": "Trainer's certifications."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "expertise",
+        "certifications"
+      ]
+    },
+    "Membership": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Membership",
+      "type": "object",
+      "description": "Represents a gym membership plan.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Membership entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the membership plan."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the membership plan."
+        },
+        "benefits": {
+          "type": "string",
+          "description": "Benefits included in the membership plan."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "price",
+        "benefits"
+      ]
+    },
+    "Progress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Progress",
+      "type": "object",
+      "description": "Represents a user's fitness progress.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Progress entity."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Progress)"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the progress record.",
+          "format": "date-time"
+        },
+        "weight": {
+          "type": "number",
+          "description": "User's weight at the time of the progress record."
+        },
+        "height": {
+          "type": "number",
+          "description": "User's height at the time of the progress record."
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "date",
+        "weight",
+        "height"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information.  Accessible only by the user with the matching userId. Includes standard profile information.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/progress/{progressId}",
+        "definition": {
+          "entityName": "Progress",
+          "schema": {
+            "$ref": "#/backend/entities/Progress"
+          },
+          "description": "Stores fitness progress records for each user. Includes denormalized 'userProfileId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "progressId",
+              "description": "The unique identifier for the progress record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/classes/{classId}",
+        "definition": {
+          "entityName": "Class",
+          "schema": {
+            "$ref": "#/backend/entities/Class"
+          },
+          "description": "Stores information about gym classes. Contains trainerId to link to the trainer.",
+          "params": [
+            {
+              "name": "classId",
+              "description": "The unique identifier for the class."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/trainers/{trainerId}",
+        "definition": {
+          "entityName": "Trainer",
+          "schema": {
+            "$ref": "#/backend/entities/Trainer"
+          },
+          "description": "Stores information about gym trainers.",
+          "params": [
+            {
+              "name": "trainerId",
+              "description": "The unique identifier for the trainer."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/memberships/{membershipId}",
+        "definition": {
+          "entityName": "Membership",
+          "schema": {
+            "$ref": "#/backend/entities/Membership"
+          },
+          "description": "Stores information about gym membership plans.",
+          "params": [
+            {
+              "name": "membershipId",
+              "description": "The unique identifier for the membership."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the Fitness Hub application.  We leverage path-based ownership and denormalization to avoid complex `get()` calls in security rules and to support secure `list` operations.  This design also segregates data based on access requirements to simplify security rules.\n\n**Authorization Independence:** User profile data is stored under `/users/{userId}`, making ownership clear and enabling easy enforcement of rules based on `request.auth.uid`. Progress data is stored as a subcollection of the user profile, and each document denormalizes the `userProfileId` to ensure that security rules can validate the user's ownership of progress records without needing to perform additional reads.  This is Authorization Independence. Class data is stored in a top-level `/classes` collection, with each class document containing a `trainerId` field. Trainer data is stored in a top-level `/trainers` collection.  Membership data is stored in a top-level `/memberships` collection.\n\n**QAPs Support:**  The structure supports secure `list` operations by segregating data based on ownership. The `/users/{userId}/progress/{progressId}` path allows users to only list their own progress records.  The `/classes` and `/trainers` collections can be queried with appropriate security rules in place (e.g., allowing read access to all authenticated users while restricting write access to specific roles). By storing the `trainerId` within each `class` document, classes can be listed and filtered by trainer without relying on complex authorization rules."
+  }
+}

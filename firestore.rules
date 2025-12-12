@@ -1,0 +1,148 @@
+/**
+ * Core Philosophy: This ruleset implements a hybrid security model. It enforces strict
+ * user-ownership for all personal data, ensuring users can only access their own
+ * information. For shared application data like classes and trainers, it provides
+ * public read-only access, with writes intended to be managed by a trusted backend.
+ *
+ * Data Structure: User-specific data, such as profiles and progress logs, is nested
+ * under a top-level `/users/{userId}` path. This creates a secure, hierarchical
+ * data tree for each user. Global, non-sensitive data (Classes, Trainers, Memberships)
+ * is stored in separate top-level collections.
+ *
+ * Key Security Decisions:
+ * - User Enumeration is explicitly DISALLOWED. Listing documents from the top-level
+ *   `/users` collection is forbidden to protect user privacy.
+ * - Public Data is Read-Only: Collections like `/classes` and `/trainers` are readable
+ *   by any client (authenticated or not) but cannot be modified directly. This
+ *   prevents unauthorized data tampering and assumes content is managed by an
+ *   admin or backend service.
+ * - Denormalization for Authorization: User-specific subcollections (like `progress`)
+ *   contain a denormalized `userProfileId` field. This allows security rules to
+ *   validate ownership directly without costly and slow `get()` calls to parent
+*   documents, making the rules more performant and secure.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the foundation of the user-ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * For update/delete operations, checks if the user is the owner AND the document
+     * actually exists. This prevents writes to non-existent documents.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // ------------------------------------------------------------------------
+    // User Data Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to a user's own profile document.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own profile document.
+     * @allow (get) An authenticated user reading their own profile.
+     * @deny (list) Any user attempting to list all user profiles.
+     * @deny (update) A user trying to modify another user's profile.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // CRITICAL: Prevents listing all users.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages a user's private fitness progress records.
+     * @path /users/{userId}/progress/{progressId}
+     * @allow (create) A user creating a new progress log for themselves.
+     * @allow (list) A user listing all of their own progress logs.
+     * @deny (get) A user trying to read another user's progress log.
+     * @deny (delete) A user trying to delete another user's progress log.
+     * @principle Enforces document ownership within a user's private subcollection.
+     */
+    match /users/{userId}/progress/{progressId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userProfileId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userProfileId == resource.data.userProfileId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    // ------------------------------------------------------------------------
+    // Public Read-Only Data
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Provides public, read-only access to gym class information.
+     * @path /classes/{classId}
+     * @allow (get) Any user, including unauthenticated users, reading class details.
+     * @allow (list) Any user, including unauthenticated users, listing all classes.
+     * @deny (create) Any client attempting to create a new class.
+     * @deny (update) Any client attempting to modify an existing class.
+     * @principle Secures global data by making it read-only for clients. All modifications must be done via a trusted backend/admin SDK.
+     */
+    match /classes/{classId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Provides public, read-only access to trainer profiles.
+     * @path /trainers/{trainerId}
+     * @allow (get) Any user, including unauthenticated users, viewing a trainer's profile.
+     * @allow (list) Any user, including unauthenticated users, listing all trainers.
+     * @deny (create) Any client attempting to add a new trainer.
+     * @deny (delete) Any client attempting to remove a trainer.
+     * @principle Secures global data by making it read-only for clients. All modifications must be done via a trusted backend/admin SDK.
+     */
+    match /trainers/{trainerId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Provides public, read-only access to membership plan details.
+     * @path /memberships/{membershipId}
+     * @allow (get) Any user, including unauthenticated users, viewing membership plans.
+     * @allow (list) Any user, including unauthenticated users, listing all membership plans.
+     * @deny (create) Any client attempting to create a new membership plan.
+     * @deny (update) Any client attempting to modify a membership plan.
+     * @principle Secures global data by making it read-only for clients. All modifications must be done via a trusted backend/admin SDK.
+     */
+    match /memberships/{membershipId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
