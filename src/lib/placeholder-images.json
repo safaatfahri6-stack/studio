@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "trainer1",
+      "description": "A female fitness trainer smiling.",
+      "imageUrl": "https://images.unsplash.com/photo-1616279969096-54b228f5f103?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmaXRuZXNzJTIwdHJhaW5lcnxlbnwwfHx8fDE3NjU1MTM0NzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fitness trainer"
+    },
+    {
+      "id": "trainer2",
+      "description": "A male fitness trainer holding weights.",
+      "imageUrl": "https://images.unsplash.com/photo-1704223523649-e745e081be90?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtYWxlJTIwdHJhaW5lcnxlbnwwfHx8fDE3NjU1MTA1ODR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "male trainer"
+    },
+    {
+      "id": "trainer3",
+      "description": "A female yoga instructor in a pose.",
+      "imageUrl": "https://images.unsplash.com/photo-1717821224284-1159ad5ac1f6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx5b2dhJTIwaW5zdHJ1Y3RvcnxlbnwwfHx8fDE3NjU1MTM0NzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yoga instructor"
+    },
+    {
+      "id": "trainer4",
+      "description": "A male personal trainer with a clipboard.",
+      "imageUrl": "https://images.unsplash.com/photo-1571732154690-f6d1c3e5178a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb25hbCUyMHRyYWluZXJ8ZW58MHx8fHwxNzY1NDQ0NjMxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "personal trainer"
+    },
+    {
+      "id": "hero",
+      "description": "A modern gym interior.",
+      "imageUrl": "https://images.unsplash.com/photo-1566878040271-aff57b9f6751?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtb2Rlcm4lMjBneW18ZW58MHx8fHwxNzY1NTM1OTk1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern gym"
+    },
+    {
+      "id": "membership",
+      "description": "People working out in a gym.",
+      "imageUrl": "https://images.unsplash.com/photo-1599058917212-d750089bc07e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxneW0lMjB3b3Jrb3V0fGVufDB8fHx8MTc2NTQ0MTg2OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gym workout"
+    }
+  ]
 }
