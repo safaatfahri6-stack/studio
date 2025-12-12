@@ -175,7 +175,8 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com"
     ]
   },
   "firestore": {
@@ -265,6 +266,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the Fitness Hub application.  We leverage path-based ownership and denormalization to avoid complex `get()` calls in security rules and to support secure `list` operations.  This design also segregates data based on access requirements to simplify security rules.\n\n**Authorization Independence:** User profile data is stored under `/users/{userId}`, making ownership clear and enabling easy enforcement of rules based on `request.auth.uid`. Progress data is stored as a subcollection of the user profile, and each document denormalizes the `userProfileId` to ensure that security rules can validate the user's ownership of progress records without needing to perform additional reads.  This is Authorization Independence. Class data is stored in a top-level `/classes` collection, with each class document containing a `trainerId` field. Trainer data is stored in a top-level `/trainers` collection.  Membership data is stored in a top-level `/memberships` collection.\n\n**QAPs Support:**  The structure supports secure `list` operations by segregating data based on ownership. The `/users/{userId}/progress/{progressId}` path allows users to only list their own progress records.  The `/classes` and `/trainers` collections can be queried with appropriate security rules in place (e.g., allowing read access to all authenticated users while restricting write access to specific roles). By storing the `trainerId` within each `class` document, classes can be listed and filtered by trainer without relying on complex authorization rules."
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the Fitness Hub application.  We leverage path-based ownership and denormalization to avoid complex `get()` calls in security rules and to support secure `list` operations.  This design also segregates data based on access requirements to simplify security rules.\n\n**Authorization Independence:** User profile data is stored under `/users/{userId}`, making ownership clear and enabling easy enforcement of rules based on `request.auth.uid`. Progress data is stored as a subcollection of the user profile, and each document denormalizes the `userProfileId` to ensure that security rules can validate the user's ownership of progress records without needing to perform additional reads.  This is Authorization Independence. Class data is stored in a top-level `/classes` collection, with each class document containing a `trainerId` field. Trainer data is stored in a top-level `/trainers` collection.  Membership data is stored in a top--level `/memberships` collection.\n\n**QAPs Support:**  The structure supports secure `list` operations by segregating data based on ownership. The `/users/{userId}/progress/{progressId}` path allows users to only list their own progress records.  The `/classes` and `/trainers` collections can be queried with appropriate security rules in place (e.g., allowing read access to all authenticated users while restricting write access to specific roles). By storing the `trainerId` within each `class` document, classes can be listed and filtered by trainer without relying on complex authorization rules."
   }
 }
